@@ -14,6 +14,13 @@
   let undoTimer = null;
   let undoSecondsLeft = 8;
 
+  // Les images du brouillon (mode export) sont des URL data: already résolues.
+  function imageSrc(path, prefix = '../') {
+    if (!path) return `${prefix}assets/brand/logo-rond.png`;
+    if (/^(data:|https?:|blob:)/i.test(path)) return path;
+    return `${prefix}${String(path).replace(/^\.\//, '')}`;
+  }
+
   // DOM Elements
   const dom = {
     // Auth & Wrappers
@@ -145,15 +152,16 @@
       dom.modeBanner.className = 'mode-banner export';
       dom.modeBannerText.innerHTML = `
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span>Mode export : vos modifications sont enregistrées en brouillon local.</span>
+        <span><strong>Mode export (GitHub Pages).</strong> Vos produits et photos sont enregistrés dans <em>ce navigateur</em>. Pour que les visiteurs les voient : téléchargez le paquet, déposez <code>data/catalog.json</code> et le dossier <code>uploads/</code> sur GitHub, puis attendez la mise en ligne.</span>
       `;
       dom.modeBannerAction.innerHTML = `
         <button class="btn-admin btn-admin-gold" id="btn-banner-export" style="height:34px; font-size:0.8rem;">Télécharger le paquet</button>
+        <a href="https://github.com/nabil-io/ANI-MARKET/tree/main/data" target="_blank" rel="noopener" style="color:inherit;font-size:.8rem;margin-left:.5rem;">Ouvrir GitHub ↗</a>
       `;
       const btnExp = document.getElementById('btn-banner-export');
       if (btnExp) btnExp.addEventListener('click', handleExportZip);
       if (dom.systemModeText) {
-        dom.systemModeText.textContent = 'Mode Export (Hébergement statique pur). Téléchargez le paquet ZIP et déposez-le sur votre hébergeur pour publier vos changements.';
+        dom.systemModeText.textContent = 'Mode Export : GitHub Pages ne peut pas exécuter PHP. Les ajouts restent locaux jusqu’à ce que vous déposiez le contenu du ZIP (data/catalog.json + uploads/) dans le dépôt GitHub. Les images s’affichent déjà dans votre navigateur grâce au brouillon.';
       }
     }
   }
@@ -285,7 +293,7 @@
 
       return `
         <div class="product-row ${!isAvail ? 'sold-out' : ''}" data-id="${p.id}">
-          <img src="../${escapeHtml(img)}" alt="${escapeHtml(p.name)}" class="product-row-thumb" />
+          <img src="${escapeHtml(imageSrc(img))}" alt="${escapeHtml(p.name)}" class="product-row-thumb" />
           <div class="product-row-info">
             <div class="product-row-name">${escapeHtml(p.name)}</div>
             <div class="product-row-sub">
@@ -408,7 +416,7 @@
 
       if (imgPath) {
         slot.innerHTML = `
-          <img src="../${escapeHtml(imgPath)}" alt="Slot ${i + 1}" />
+          <img src="${escapeHtml(imageSrc(imgPath))}" alt="Slot ${i + 1}" />
           <button type="button" class="img-slot-del" data-index="${i}">✕</button>
         `;
         slot.querySelector('.img-slot-del').addEventListener('click', (e) => {
@@ -505,7 +513,7 @@
     dom.prevTitle.textContent = name;
     dom.prevPrice.textContent = price.toLocaleString('fr-FR') + ' FCFA';
     dom.prevUnit.textContent = unit ? `(${unit})` : '';
-    dom.prevThumb.src = `../${img}`;
+    dom.prevThumb.src = imageSrc(img);
 
     if (badge === 'new') {
       dom.prevBadge.textContent = 'Nouveau';
@@ -766,7 +774,7 @@
       const blob = await compressImageFile(file);
       const path = await window.aniAPI.uploadImage(blob, 'logo_' + file.name);
       await window.aniAPI.saveSettings({ logo: path });
-      dom.currentLogoImg.src = `../${path}`;
+      dom.currentLogoImg.src = imageSrc(path);
       showToast('Logo mis à jour avec succès !');
     } catch (err) {
       showToast('Erreur logo : ' + err.message);
@@ -780,7 +788,7 @@
     try {
       showToast('Génération du paquet ZIP...');
       const res = await window.aniAPI.exportPackage();
-      showToast(`Paquet ZIP téléchargé (${res.count} fichier(s)) !`);
+      showToast(`ZIP téléchargé (${res.count} fichier(s)). Déposez data/catalog.json et uploads/ sur GitHub pour publier.`);
     } catch (err) {
       showToast('Erreur génération ZIP : ' + err.message);
     }

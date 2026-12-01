@@ -6,6 +6,26 @@ Site pur **HTML / CSS / JavaScript** sans framework ni étape de compilation (*n
 
 ---
 
+## ⚠️ Cas de ce dépôt : GitHub Pages
+
+Ce dépôt est publié sur **GitHub Pages** à l'adresse `https://nabil-io.github.io/ANI-MARKET/`.
+GitHub Pages ne peut **pas** exécuter `api.php` : l'administration fonctionne donc en **Mode export**.
+
+Conséquence : les produits et les photos ajoutés depuis `/admin` sont enregistrés dans le navigateur (brouillon), **pas sur le site public**. Les images s'affichent dans le navigateur qui a fait l'ajout, mais pas chez les visiteurs tant que le paquet n'a pas été déposé sur GitHub.
+
+### Publier les modifications
+
+1. Dans `/admin`, cliquez sur **Télécharger le paquet** (onglet *Compte & Système* ou bandeau doré).
+2. Décompressez le ZIP.
+3. Sur <https://github.com/nabil-io/ANI-MARKET/tree/main>, remplacez `data/catalog.json` et déposez les fichiers du dossier `uploads/` (créez le dossier s'il n'existe pas).
+4. Validez avec *Commit changes*. La mise en ligne prend 1 à 2 minutes.
+
+### Alternative recommandée
+
+Pour que les ajouts soient publiés **immédiatement** sans manipulation de ZIP, hébergez le site chez un hébergeur **PHP** (o2switch, Hostinger, OVH, LWS, cPanel…). Le même code détectera automatiquement le **Mode direct** et l'administration écrira sur le serveur.
+
+---
+
 ## Guide de déploiement en 7 étapes
 
 ### Étape 1 : Choisir votre mode d'hébergement

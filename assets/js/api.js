@@ -46,6 +46,24 @@
     });
   }
 
+  function blobToDataURL(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  // Enregistre le brouillon avec un message clair si le navigateur est plein.
+  function saveDraft(catalog) {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(catalog));
+    } catch (e) {
+      throw new Error('Brouillon trop volumineux pour ce navigateur. Téléchargez le paquet ZIP, déposez-le sur GitHub, puis réinitialisez le brouillon.');
+    }
+  }
+
   class AniAPI {
     constructor() {
       this.mode = 'unknown'; // 'direct' ou 'export'
@@ -269,12 +287,14 @@
         }
         return data.path;
       } else {
-        // Mode export : stocker dans IndexedDB
+        // Mode export : le fichier partira dans le ZIP, mais on renvoie une
+        // URL embarquée pour que l'image s'affiche tout de suite dans le
+        // brouillon (le chemin uploads/... n'existe pas encore sur le serveur).
         const ext = blob.type === 'image/jpeg' ? 'jpg' : (blob.type === 'image/png' ? 'png' : 'webp');
         const rand = Math.random().toString(36).substring(2, 8);
         const path = `uploads/img_${Date.now()}_${rand}.${ext}`;
         await storeImageInDB(path, blob);
-        return path;
+        return await blobToDataURL(blob);
       }
     }
 
@@ -319,7 +339,7 @@
         }
         catalog.version = (catalog.version || 1) + 1;
         this.activeCatalog = catalog;
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(catalog));
+        saveDraft(catalog);
         return { ok: true, product, version: catalog.version };
       }
     }
@@ -349,7 +369,7 @@
         catalog.products = (catalog.products || []).filter(p => p.id !== productId);
         catalog.version = (catalog.version || 1) + 1;
         this.activeCatalog = catalog;
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(catalog));
+        saveDraft(catalog);
         return { ok: true, version: catalog.version };
       }
     }
@@ -379,7 +399,7 @@
         catalog.categories = categories;
         catalog.version = (catalog.version || 1) + 1;
         this.activeCatalog = catalog;
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(catalog));
+        saveDraft(catalog);
         return { ok: true, version: catalog.version };
       }
     }
@@ -409,7 +429,7 @@
         catalog.settings = Object.assign({}, catalog.settings, settings);
         catalog.version = (catalog.version || 1) + 1;
         this.activeCatalog = catalog;
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(catalog));
+        saveDraft(catalog);
         return { ok: true, version: catalog.version };
       }
     }
@@ -421,19 +441,20 @@
       }
       const zip = new window.SimpleZip();
 
-      // Ajouter data/catalog.json
       const catalog = this.activeCatalog || (await this.loadCatalog());
-      const catalogJson = JSON.stringify(catalog, null, 2);
-      zip.add('data/catalog.json', catalogJson);
 
-      // Ajouter les images stockées dans IndexedDB
+      // Les images du brouillon sont des URL data: pour pouvoir s'afficher.
+      // Dans le paquet ZIP on remplace ces URL par leur vrai chemin uploads/...
       const uploads = await getAllImagesFromDB();
+      let catalogJson = JSON.stringify(catalog, null, 2);
       for (const item of uploads) {
-        if (item.blob) {
-          const ab = await item.blob.arrayBuffer();
-          zip.add(item.path, ab);
-        }
+        if (!item.blob) continue;
+        const ab = await item.blob.arrayBuffer();
+        zip.add(item.path, ab);
+        const dataUrl = await blobToDataURL(item.blob);
+        if (dataUrl) catalogJson = catalogJson.split(JSON.stringify(dataUrl)).join(JSON.stringify(item.path));
       }
+      zip.add('data/catalog.json', catalogJson);
 
       const zipBlob = zip.buildBlob();
       const url = URL.createObjectURL(zipBlob);
