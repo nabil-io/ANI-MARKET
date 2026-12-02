@@ -175,6 +175,48 @@
       "hidden": false,
       "createdAt": "2026-11-17T10:00:00Z",
       "updatedAt": "2026-11-17T10:00:00Z"
+    },
+    {
+      "id": "p_1731837612_sa01",
+      "name": "Sac à main",
+      "categoryId": "sac",
+      "price": 3000,
+      "unit": "pièce",
+      "description": "Sac à main pratique et élégant pour tous les jours. Disponible en plusieurs coloris.",
+      "images": ["assets/products/sac-1.jpg"],
+      "available": true,
+      "badge": "new",
+      "hidden": false,
+      "createdAt": "2026-12-01T10:00:00Z",
+      "updatedAt": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": "p_1731837613_sa02",
+      "name": "Mini portefeuille",
+      "categoryId": "sac",
+      "price": 2500,
+      "unit": "pièce",
+      "description": "Petit portefeuille compact pour ranger cartes, billets et monnaie.",
+      "images": ["assets/products/sac-2.jpg"],
+      "available": true,
+      "badge": "new",
+      "hidden": false,
+      "createdAt": "2026-12-01T10:00:00Z",
+      "updatedAt": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": "p_1731837614_sa03",
+      "name": "Mini porte-monnaie",
+      "categoryId": "sac",
+      "price": 2000,
+      "unit": "pièce",
+      "description": "Mini porte-monnaie qui se glisse partout, à assortir à votre sac.",
+      "images": ["assets/products/sac-3.jpg"],
+      "available": true,
+      "badge": "new",
+      "hidden": false,
+      "createdAt": "2026-12-01T10:00:00Z",
+      "updatedAt": "2026-12-01T10:00:00Z"
     }
   ]
 }

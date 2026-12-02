@@ -56,8 +56,14 @@ Rendez-vous dans votre navigateur à l'adresse de votre site suivie de `/admin` 
 https://votre-domaine.com/admin
 ```
 
-### Étape 4 : Créer votre code d'accès personnel
-Au premier lancement, l'administration détecte qu'aucun code n'existe et affiche l'écran **« Créer mon code d'accès »**.
+### Étape 4 : Se connecter à l'administration
+**Mode export (GitHub Pages) :** un code d'accès par défaut est fourni avec le site :
+```text
+animaket2026
+```
+Saisissez-le sur l'écran **Connexion Administrateur**. Une fois connecté, vous pouvez le remplacer à tout moment dans l'onglet **Compte & Système → Modifier mon code d'accès** (il faut connaître le code actuel). Le nouveau code est enregistré dans le navigateur utilisé.
+
+**Mode direct (hébergement PHP) :** au premier lancement, l'administration affiche l'écran **« Créer mon code d'accès »**.
 - Saisissez un code d'au moins 8 caractères.
 - Confirmez-le et validez.
 - Le code est immédiatement haché de manière sécurisée (`password_hash` en PHP) et stocké dans `data/secret.php` inaccessible depuis le Web.

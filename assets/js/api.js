@@ -10,6 +10,9 @@
   const PASS_KEY = 'ani_market_export_code_v2';
   const DB_NAME = 'ani_market_export_db';
   const STORE_NAME = 'uploads';
+  // Code d'accès initial du mode export (GitHub Pages).
+  // L'utilisateur peut le remplacer depuis l'onglet Compte & Système.
+  const DEFAULT_ADMIN_CODE = 'animaket2026';
 
   // Helper IndexedDB pour Mode 2
   function openIndexedDB() {
@@ -105,7 +108,9 @@
       }
 
       this.mode = 'export';
-      this.hasCode = !!localStorage.getItem(PASS_KEY);
+      // Un code par défaut est fourni pour ce site : l'écran de connexion
+      // s'affiche directement (au lieu de proposer de créer un code).
+      this.hasCode = true;
       this.detected = true;
       return this.mode;
     }
@@ -198,9 +203,13 @@
         // Mode export : vérification locale
         const stored = localStorage.getItem(PASS_KEY);
         if (!stored) {
-          throw new Error('Aucun code configuré');
-        }
-        if (btoa(code) !== stored) {
+          // Premier passage : le code fourni avec le site est accepté,
+          // puis enregistré pour permettre son changement ensuite.
+          if (code !== DEFAULT_ADMIN_CODE) {
+            throw new Error('Code d\'accès incorrect');
+          }
+          localStorage.setItem(PASS_KEY, btoa(code));
+        } else if (btoa(code) !== stored) {
           throw new Error('Code d\'accès incorrect');
         }
         sessionStorage.setItem('ani_export_session', 'true');
@@ -259,7 +268,9 @@
         return data;
       } else {
         const stored = localStorage.getItem(PASS_KEY);
-        if (btoa(oldCode) !== stored) {
+        // Avant le premier enregistrement, le code par défaut fait foi.
+        const currentOk = stored ? btoa(oldCode) === stored : oldCode === DEFAULT_ADMIN_CODE;
+        if (!currentOk) {
           throw new Error('L\'ancien code d\'accès est incorrect');
         }
         if (!newCode || newCode.length < 8) {
